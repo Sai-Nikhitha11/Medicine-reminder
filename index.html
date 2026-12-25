@@ -1,0 +1,794 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCare360 - Smart Medicine Reminder</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f6ff;
+    color: #25304a;
+}
+
+header {
+    background: linear-gradient(120deg, #4169e1, #8a5cf6);
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+header p {
+    font-size: 14px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 25px auto;
+    padding: 15px;
+}
+
+.voice-panel {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px #dce3f5;
+    text-align: center;
+}
+
+button {
+    border: none;
+    padding: 11px 17px;
+    border-radius: 8px;
+    background: #526ee8;
+    color: white;
+    cursor: pointer;
+    margin: 5px;
+    font-weight: bold;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.stop-btn {
+    background: #e74c3c;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px #dce3f5;
+}
+
+.card h3 {
+    font-size: 14px;
+    color: #68738c;
+    margin-bottom: 10px;
+}
+
+.card p {
+    font-size: 25px;
+    font-weight: bold;
+    color: #526ee8;
+}
+
+.section {
+    background: white;
+    padding: 22px;
+    border-radius: 15px;
+    margin-bottom: 22px;
+    box-shadow: 0 3px 12px #dce3f5;
+}
+
+.section h2 {
+    margin-bottom: 17px;
+    color: #4056b5;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    margin: 7px 0 13px;
+    border: 1px solid #ccd4e8;
+    border-radius: 7px;
+    outline: none;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+.medicine {
+    background: #f5f7ff;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 10px 0;
+    border-left: 5px solid #6379ed;
+}
+
+.medicine h3 {
+    color: #4056b5;
+    margin-bottom: 8px;
+}
+
+.medicine p {
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.medicine button {
+    margin-top: 10px;
+}
+
+.status {
+    font-weight: bold;
+    color: #198754;
+}
+
+.warning {
+    color: #d97706;
+    font-weight: bold;
+}
+
+.danger {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+#message {
+    margin-top: 12px;
+    color: #4056b5;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #778099;
+}
+
+@media(max-width: 600px) {
+    header h1 {
+        font-size: 23px;
+    }
+
+    .container {
+        padding: 10px;
+    }
+}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#e879a9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MediCare360">
+</head>
+
+<body>
+
+<header>
+    <h1>💊 MediCare360</h1>
+    <p>Your Smart Medicine Reminder & Health Companion</p>
+</header>
+
+<div class="container">
+
+    <!-- VOICE ASSISTANT -->
+    <div class="voice-panel">
+        <h2>🎙️ Voice Assistant</h2>
+        <p>Let MediCare360 speak your reminders!</p>
+
+        <button onclick="speakWelcome()">🔊 Speak Welcome</button>
+        <button onclick="startListening()">🎤 Voice Command</button>
+        <button class="stop-btn" onclick="stopSpeaking()">⏹ Stop Voice</button>
+
+        <p id="message">Your voice assistant is ready.</p>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="cards">
+        <div class="card">
+            <h3>💊 Total Medicines</h3>
+            <p id="totalMedicines">0</p>
+        </div>
+
+        <div class="card">
+            <h3>✅ Medicines Taken</h3>
+            <p id="takenCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>⏰ Pending Reminders</h3>
+            <p id="pendingCount">0</p>
+        </div>
+
+        <div class="card">
+            <h3>📦 Low Stock</h3>
+            <p id="lowStockCount">0</p>
+        </div>
+    </div>
+
+    <!-- FAMILY PROFILE -->
+    <div class="section">
+        <h2>👨‍👩‍👧 Family Profile</h2>
+
+        <select id="familyMember">
+            <option value="Me">Myself</option>
+            <option value="Father">Father</option>
+            <option value="Mother">Mother</option>
+            <option value="Other">Other Family Member</option>
+        </select>
+    </div>
+
+    <!-- ADD MEDICINE -->
+    <div class="section">
+        <h2>➕ Add New Medicine</h2>
+
+        <div class="form-grid">
+            <div>
+                <label>Medicine Name</label>
+                <input type="text" id="medicineName"
+                       placeholder="Enter medicine name">
+            </div>
+
+            <div>
+                <label>Dosage</label>
+                <input type="text" id="dosage"
+                       placeholder="Example: 1 tablet">
+            </div>
+
+            <div>
+                <label>Reminder Time</label>
+                <input type="time" id="medicineTime">
+            </div>
+
+            <div>
+                <label>Medicine Quantity</label>
+                <input type="number" id="quantity"
+                       placeholder="Enter quantity" min="0">
+            </div>
+
+            <div>
+                <label>Expiry Date</label>
+                <input type="date" id="expiryDate">
+            </div>
+
+            <div>
+                <label>Medicine Category</label>
+                <select id="category">
+                    <option value="Tablet">Tablet</option>
+                    <option value="Capsule">Capsule</option>
+                    <option value="Syrup">Syrup</option>
+                    <option value="Drops">Drops</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+        </div>
+
+        <button onclick="addMedicine()">➕ Save Medicine</button>
+    </div>
+
+    <!-- MEDICINE LIST -->
+    <div class="section">
+        <h2>📋 My Medicine Schedule</h2>
+        <div id="medicineList">
+            <p>No medicines added yet.</p>
+        </div>
+    </div>
+
+    <!-- ALERTS -->
+    <div class="section">
+        <h2>⚠️ Medicine Alerts</h2>
+        <div id="alerts">
+            <p>No alerts right now.</p>
+        </div>
+    </div>
+
+    <!-- EXPENSE TRACKER -->
+    <div class="section">
+        <h2>💰 Medicine Expense Tracker</h2>
+
+        <label>Medicine Name</label>
+        <input type="text" id="expenseName"
+               placeholder="Medicine name">
+
+        <label>Amount Spent (₹)</label>
+        <input type="number" id="expenseAmount"
+               placeholder="Enter amount" min="0">
+
+        <button onclick="addExpense()">Add Expense</button>
+
+        <h3>Total Expenses: ₹<span id="totalExpense">0</span></h3>
+
+        <div id="expenseList"></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="section">
+        <h2>📅 Medicine History</h2>
+        <div id="historyList">
+            <p>No medicine history yet.</p>
+        </div>
+    </div>
+
+<script>
+let medicines = JSON.parse(localStorage.getItem("medicines")) || [];
+let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+let history = JSON.parse(localStorage.getItem("history")) || [];
+let spokenReminders = {};
+
+function saveData() {
+    localStorage.setItem("medicines", JSON.stringify(medicines));
+    localStorage.setItem("expenses", JSON.stringify(expenses));
+    localStorage.setItem("history", JSON.stringify(history));
+}
+
+function speak(message) {
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+
+        let speech = new SpeechSynthesisUtterance(message);
+        speech.lang = "en-IN";
+        speech.rate = 0.9;
+
+        window.speechSynthesis.speak(speech);
+    }
+}
+
+function stopSpeaking() {
+    window.speechSynthesis.cancel();
+}
+
+function speakWelcome() {
+    speak("Welcome to MediCare 360. Your smart medicine reminder assistant is ready.");
+}
+
+function showMessage(message) {
+    document.getElementById("message").textContent = message;
+}
+
+function addMedicine() {
+    const name = document.getElementById("medicineName").value.trim();
+    const dosage = document.getElementById("dosage").value.trim();
+    const time = document.getElementById("medicineTime").value;
+    const quantity = Number(document.getElementById("quantity").value);
+    const expiry = document.getElementById("expiryDate").value;
+    const category = document.getElementById("category").value;
+    const member = document.getElementById("familyMember").value;
+
+    if (!name || !dosage || !time || !expiry ||
+        document.getElementById("quantity").value === "" ||
+        quantity < 0) {
+        alert("Please fill in all medicine details correctly.");
+        return;
+    }
+
+    medicines.push({
+        id: Date.now(),
+        name,
+        dosage,
+        time,
+        quantity,
+        expiry,
+        category,
+        member,
+        taken: false,
+        lastReminder: ""
+    });
+
+    saveData();
+    displayMedicines();
+    updateDashboard();
+
+    document.getElementById("medicineName").value = "";
+    document.getElementById("dosage").value = "";
+    document.getElementById("medicineTime").value = "";
+    document.getElementById("quantity").value = "";
+    document.getElementById("expiryDate").value = "";
+
+    showMessage(name + " added successfully!");
+    speak(name + " has been added to your medicine schedule.");
+}
+
+function displayMedicines() {
+    const list = document.getElementById("medicineList");
+    list.innerHTML = "";
+
+    if (medicines.length === 0) {
+        list.innerHTML = "<p>No medicines added yet.</p>";
+        return;
+    }
+
+    medicines.forEach(medicine => {
+        const div = document.createElement("div");
+        div.className = "medicine";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "💊 " + medicine.name;
+
+        const details = document.createElement("p");
+        details.textContent =
+            "Dosage: " + medicine.dosage +
+            " | Time: " + medicine.time +
+            " | Quantity: " + medicine.quantity +
+            " | Category: " + medicine.category +
+            " | Member: " + medicine.member;
+
+        const expiry = document.createElement("p");
+        expiry.textContent = "Expiry date: " + medicine.expiry;
+
+        const status = document.createElement("p");
+        status.className = "status";
+        status.textContent = medicine.taken ? "Taken today" : "Pending";
+
+        const takenButton = document.createElement("button");
+        takenButton.textContent = "✅ Mark Taken";
+        takenButton.onclick = () => markTaken(medicine.id);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.textContent = "🗑 Delete";
+        deleteButton.className = "stop-btn";
+        deleteButton.onclick = () => deleteMedicine(medicine.id);
+
+        div.append(heading, details, expiry, status,
+                   takenButton, deleteButton);
+        list.appendChild(div);
+    });
+}
+
+function markTaken(id) {
+    const medicine = medicines.find(item => item.id === id);
+
+    if (!medicine) return;
+
+    medicine.taken = true;
+
+    history.unshift({
+        name: medicine.name,
+        member: medicine.member,
+        action: "Taken",
+        date: new Date().toLocaleString()
+    });
+
+    saveData();
+    displayMedicines();
+    updateDashboard();
+    displayHistory();
+
+    speak("Good job! " + medicine.name + " marked as taken.");
+}
+
+function deleteMedicine(id) {
+    const medicine = medicines.find(item => item.id === id);
+
+    if (!medicine) return;
+
+    if (confirm("Delete " + medicine.name + "?")) {
+        medicines = medicines.filter(item => item.id !== id);
+        saveData();
+        displayMedicines();
+        updateDashboard();
+    }
+}
+
+function updateDashboard() {
+    document.getElementById("totalMedicines").textContent =
+        medicines.length;
+
+    document.getElementById("takenCount").textContent =
+        medicines.filter(m => m.taken).length;
+
+    document.getElementById("pendingCount").textContent =
+        medicines.filter(m => !m.taken).length;
+
+    document.getElementById("lowStockCount").textContent =
+        medicines.filter(m => m.quantity <= 5).length;
+
+    displayAlerts();
+}
+
+function displayAlerts() {
+    const alerts = document.getElementById("alerts");
+    alerts.innerHTML = "";
+
+    medicines.forEach(medicine => {
+        if (medicine.quantity <= 5) {
+            const p = document.createElement("p");
+            p.className = "warning";
+            p.textContent =
+                "⚠️ Low stock: " + medicine.name +
+                " (" + medicine.quantity + " left)";
+            alerts.appendChild(p);
+        }
+
+        const expiryDate = new Date(medicine.expiry);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const daysLeft = Math.ceil(
+            (expiryDate - today) / (1000 * 60 * 60 * 24)
+        );
+
+        if (daysLeft < 0) {
+            const p = document.createElement("p");
+            p.className = "danger";
+            p.textContent =
+                "Expired: " + medicine.name +
+                ". Do not use it; check with a pharmacist.";
+            alerts.appendChild(p);
+        } else if (daysLeft <= 30) {
+            const p = document.createElement("p");
+            p.className = "warning";
+            p.textContent =
+                "Expiry approaching: " + medicine.name +
+                " (" + daysLeft + " days left)";
+            alerts.appendChild(p);
+        }
+    });
+
+    if (!alerts.children.length) {
+        alerts.textContent = "No alerts right now.";
+    }
+}
+
+function addExpense() {
+    const name = document.getElementById("expenseName").value.trim();
+    const amount = Number(
+        document.getElementById("expenseAmount").value
+    );
+
+    if (!name ||
+        document.getElementById("expenseAmount").value === "" ||
+        !Number.isFinite(amount) || amount <= 0) {
+        alert("Please enter a medicine name and valid amount.");
+        return;
+    }
+
+    expenses.push({
+        name,
+        amount,
+        date: new Date().toLocaleDateString()
+    });
+
+    saveData();
+    displayExpenses();
+
+    document.getElementById("expenseName").value = "";
+    document.getElementById("expenseAmount").value = "";
+
+    showMessage("Expense added successfully!");
+}
+
+function displayExpenses() {
+    const list = document.getElementById("expenseList");
+    list.innerHTML = "";
+
+    let total = 0;
+
+    expenses.forEach(expense => {
+        total += expense.amount;
+
+        const p = document.createElement("p");
+        p.textContent =
+            expense.name + " - ₹" + expense.amount +
+            " (" + expense.date + ")";
+
+        list.appendChild(p);
+    });
+
+    document.getElementById("totalExpense").textContent =
+        total.toFixed(2);
+}
+
+function displayHistory() {
+    const list = document.getElementById("historyList");
+    list.innerHTML = "";
+
+    if (history.length === 0) {
+        list.textContent = "No medicine history yet.";
+        return;
+    }
+
+    history.forEach(item => {
+        const p = document.createElement("p");
+        p.textContent =
+            item.name + " - " + item.action +
+            " - " + item.member +
+            " - " + item.date;
+
+        list.appendChild(p);
+    });
+}
+
+function startListening() {
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        showMessage("Voice recognition is not supported. Try Chrome.");
+        speak("Voice recognition is not supported in this browser.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = "en-IN";
+    recognition.interimResults = false;
+
+    showMessage("Listening...");
+
+    recognition.onresult = function(event) {
+        const command =
+            event.results[0][0].transcript.toLowerCase();
+
+        showMessage("You said: " + command);
+
+        const medicine = medicines.find(m =>
+            command.includes(m.name.toLowerCase())
+        );
+
+        if (command.includes("taken") && medicine) {
+            markTaken(medicine.id);
+        } else if (command.includes("schedule")) {
+            speakSchedule();
+        } else if (command.includes("reminder")) {
+            speakPending();
+        } else if (command.includes("hello")) {
+            speakWelcome();
+        } else {
+            speak("Sorry, I did not understand that command.");
+        }
+    };
+
+    recognition.onerror = function() {
+        showMessage("Could not hear you. Please try again.");
+    };
+
+    recognition.start();
+}
+
+function speakSchedule() {
+    if (medicines.length === 0) {
+        speak("You have no medicines in your schedule.");
+        return;
+    }
+
+    let message = "Your medicine schedule is. ";
+
+    medicines.forEach(m => {
+        message += m.name + ", " + m.dosage +
+            ", at " + m.time + ". ";
+    });
+
+    speak(message);
+}
+
+function speakPending() {
+    const pending = medicines.filter(m => !m.taken);
+
+    if (pending.length === 0) {
+        speak("You have no pending medicines.");
+        return;
+    }
+
+    let message = "Your pending medicines are. ";
+
+    pending.forEach(m => {
+        message += m.name + " at " + m.time + ". ";
+    });
+
+    speak(message);
+}
+
+function checkReminders() {
+    const now = new Date();
+    const currentTime =
+        String(now.getHours()).padStart(2, "0") +
+        ":" +
+        String(now.getMinutes()).padStart(2, "0");
+
+    const today = now.toDateString();
+
+    medicines.forEach(medicine => {
+        const reminderKey = medicine.id + "-" + today;
+
+        if (medicine.time === currentTime &&
+            spokenReminders[reminderKey] !== true &&
+            !medicine.taken) {
+
+            spokenReminders[reminderKey] = true;
+
+            const message =
+                "Medicine reminder. It is time to take " +
+                medicine.name + ". Dosage: " + medicine.dosage +
+                ". Please follow your prescribed instructions.";
+
+            speak(message);
+            showMessage("Reminder: " + medicine.name);
+
+            if ("Notification" in window &&
+                Notification.permission === "granted") {
+                new Notification("MediCare360 Reminder", {
+                    body: "Time for " + medicine.name +
+                          " - " + medicine.dosage
+                });
+            }
+        }
+    });
+}
+
+function requestNotifications() {
+    if ("Notification" in window &&
+        Notification.permission === "default") {
+        Notification.requestPermission();
+    }
+}
+
+function resetDailyStatus() {
+    const today = new Date().toDateString();
+
+    medicines.forEach(medicine => {
+        if (medicine.statusDate !== today) {
+            medicine.taken = false;
+            medicine.statusDate = today;
+        }
+    });
+
+    saveData();
+}
+
+function initializeApp() {
+    resetDailyStatus();
+    displayMedicines();
+    updateDashboard();
+    displayExpenses();
+    displayHistory();
+    requestNotifications();
+
+    setInterval(checkReminders, 10000);
+
+    showMessage("MediCare360 is ready!");
+}
+
+initializeApp();
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./service-worker.js")
+            .then(function() {
+                console.log("MediCare360 background service is ready.");
+            })
+            .catch(function(error) {
+                console.error("Service worker registration failed:", error);
+            });
+    });
+}
+</script>
+
+
+</div>
+</body>
+</html>

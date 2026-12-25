@@ -1,0 +1,12 @@
+
+{
+  "name": "MediCare360 - Medicine Reminder",
+  "short_name": "MediCare360",
+  "description": "A smart medicine reminder app with voice assistance.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#e879a9"
+}
