@@ -1,7 +1,7 @@
 
 {
-  "name": "MediCare360 - Medicine Reminder",
-  "short_name": "MediCare360",
+  "name": "MediMinder - Medicine Reminder",
+  "short_name": "MediMinder",
   "description": "A smart medicine reminder app with voice assistance.",
   "start_url": "./index.html",
   "scope": "./",

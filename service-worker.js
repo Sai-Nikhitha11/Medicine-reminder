@@ -1,7 +1,7 @@
 
 self.addEventListener("push", function(event) {
     let data = {
-        title: "MediCare360 Medicine Reminder",
+        title: "MediMinder Medicine Reminder",
         body: "It's time to take your medicine!"
     };
 

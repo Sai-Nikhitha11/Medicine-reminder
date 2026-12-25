@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MediCare360 - Smart Medicine Reminder</title>
+<title>MediMinder - Smart Medicine Reminder</title>
 
 <style>
 * {
@@ -185,13 +185,13 @@ footer {
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#e879a9">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MediCare360">
+<meta name="apple-mobile-web-app-title" content="MediMinder">
 </head>
 
 <body>
 
 <header>
-    <h1>💊 MediCare360</h1>
+    <h1>💊 MediMinder</h1>
     <p>Your Smart Medicine Reminder & Health Companion</p>
 </header>
 
@@ -200,7 +200,7 @@ footer {
     <!-- VOICE ASSISTANT -->
     <div class="voice-panel">
         <h2>🎙️ Voice Assistant</h2>
-        <p>Let MediCare360 speak your reminders!</p>
+        <p>Let MediMinder speak your reminders!</p>
 
         <button onclick="speakWelcome()">🔊 Speak Welcome</button>
         <button onclick="startListening()">🎤 Voice Command</button>
@@ -732,7 +732,7 @@ function checkReminders() {
 
             if ("Notification" in window &&
                 Notification.permission === "granted") {
-                new Notification("MediCare360 Reminder", {
+                new Notification("MediMinder Reminder", {
                     body: "Time for " + medicine.name +
                           " - " + medicine.dosage
                 });
@@ -771,7 +771,7 @@ function initializeApp() {
 
     setInterval(checkReminders, 10000);
 
-    showMessage("MediCare360 is ready!");
+    showMessage("MediMinder is ready!");
 }
 
 initializeApp();
@@ -779,7 +779,7 @@ if ("serviceWorker" in navigator) {
     window.addEventListener("load", function() {
         navigator.serviceWorker.register("./service-worker.js")
             .then(function() {
-                console.log("MediCare360 background service is ready.");
+                console.log("MediMinder background service is ready.");
             })
             .catch(function(error) {
                 console.error("Service worker registration failed:", error);
