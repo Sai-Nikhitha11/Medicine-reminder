@@ -1,10 +1,18 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Medicine Reminder - Smart Medicine Reminder</title>
+
+<meta name="theme-color" content="#526ee8">
+<meta name="description" content="Smart Medicine Reminder with English and Telugu voice assistance.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Medicine Reminder">
+
+<link rel="manifest" href="manifest.json">
 
 <style>
 * {
@@ -32,7 +40,7 @@ header h1 {
 }
 
 header p {
-    font-size: 14px;
+    font-size: 15px;
 }
 
 .container {
@@ -41,18 +49,21 @@ header p {
     padding: 15px;
 }
 
-.voice-panel {
+.voice-panel, .section, .card {
     background: white;
     padding: 20px;
     border-radius: 15px;
     margin-bottom: 20px;
     box-shadow: 0 4px 15px #dce3f5;
+}
+
+.voice-panel {
     text-align: center;
 }
 
 button {
     border: none;
-    padding: 11px 17px;
+    padding: 12px 17px;
     border-radius: 8px;
     background: #526ee8;
     color: white;
@@ -65,22 +76,44 @@ button:hover {
     opacity: 0.85;
 }
 
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .stop-btn {
     background: #e74c3c;
 }
 
-.cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 15px;
-    margin-bottom: 25px;
+.edit-btn {
+    background: #e09b26;
 }
 
-.card {
-    background: white;
-    padding: 20px;
-    border-radius: 13px;
-    box-shadow: 0 3px 12px #dce3f5;
+/* LARGE MARK TAKEN BUTTON */
+
+.taken-btn {
+    width: 100%;
+    min-height: 65px;
+    font-size: 21px;
+    font-weight: bold;
+    background: #198754;
+    color: white;
+    border-radius: 12px;
+    margin: 12px 0;
+    padding: 15px;
+}
+
+.taken-btn:disabled {
+    background: #6c9f83;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
 }
 
 .card h3 {
@@ -95,14 +128,6 @@ button:hover {
     color: #526ee8;
 }
 
-.section {
-    background: white;
-    padding: 22px;
-    border-radius: 15px;
-    margin-bottom: 22px;
-    box-shadow: 0 3px 12px #dce3f5;
-}
-
 .section h2 {
     margin-bottom: 17px;
     color: #4056b5;
@@ -110,11 +135,17 @@ button:hover {
 
 input, select {
     width: 100%;
-    padding: 11px;
+    padding: 12px;
     margin: 7px 0 13px;
     border: 1px solid #ccd4e8;
     border-radius: 7px;
     outline: none;
+    background: white;
+}
+
+label {
+    font-weight: bold;
+    font-size: 14px;
 }
 
 .form-grid {
@@ -125,9 +156,9 @@ input, select {
 
 .medicine {
     background: #f5f7ff;
-    padding: 15px;
+    padding: 16px;
     border-radius: 10px;
-    margin: 10px 0;
+    margin: 12px 0;
     border-left: 5px solid #6379ed;
 }
 
@@ -137,12 +168,8 @@ input, select {
 }
 
 .medicine p {
-    margin: 5px 0;
+    margin: 7px 0;
     font-size: 14px;
-}
-
-.medicine button {
-    margin-top: 10px;
 }
 
 .status {
@@ -153,17 +180,25 @@ input, select {
 .warning {
     color: #d97706;
     font-weight: bold;
+    margin: 10px 0;
 }
 
 .danger {
     color: #dc3545;
     font-weight: bold;
+    margin: 10px 0;
 }
 
 #message {
     margin-top: 12px;
     color: #4056b5;
     font-weight: bold;
+}
+
+.small-note {
+    font-size: 13px;
+    color: #68738c;
+    margin-top: 10px;
 }
 
 footer {
@@ -174,42 +209,60 @@ footer {
 
 @media(max-width: 600px) {
     header h1 {
-        font-size: 23px;
+        font-size: 24px;
     }
 
     .container {
         padding: 10px;
     }
+
+    button {
+        padding: 12px;
+    }
+
+    .taken-btn {
+        min-height: 70px;
+        font-size: 22px;
+    }
 }
 </style>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#e879a9">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Medicine Reminder">
 </head>
 
 <body>
 
 <header>
     <h1>💊 Medicine Reminder</h1>
-    <p>Your Smart Medicine Reminder & Health Companion</p>
+    <p>Your Smart Medicine Reminder &amp; Health Companion</p>
 </header>
 
 <div class="container">
 
     <!-- VOICE ASSISTANT -->
+
     <div class="voice-panel">
         <h2>🎙️ Voice Assistant</h2>
         <p>Let Medicine Reminder speak your reminders!</p>
+
+        <label for="language">Choose Language</label>
+
+        <select id="language">
+            <option value="en-IN">English</option>
+            <option value="te-IN">తెలుగు (Telugu)</option>
+        </select>
 
         <button onclick="speakWelcome()">🔊 Speak Welcome</button>
         <button onclick="startListening()">🎤 Voice Command</button>
         <button class="stop-btn" onclick="stopSpeaking()">⏹ Stop Voice</button>
 
         <p id="message">Your voice assistant is ready.</p>
+
+        <p class="small-note">
+            Voice recognition and speech availability depend on your browser.
+        </p>
     </div>
 
     <!-- DASHBOARD -->
+
     <div class="cards">
         <div class="card">
             <h3>💊 Total Medicines</h3>
@@ -233,6 +286,7 @@ footer {
     </div>
 
     <!-- FAMILY PROFILE -->
+
     <div class="section">
         <h2>👨‍👩‍👧 Family Profile</h2>
 
@@ -245,8 +299,9 @@ footer {
     </div>
 
     <!-- ADD MEDICINE -->
+
     <div class="section">
-        <h2>➕ Add New Medicine</h2>
+        <h2 id="formTitle">➕ Add New Medicine</h2>
 
         <div class="form-grid">
             <div>
@@ -269,7 +324,8 @@ footer {
             <div>
                 <label>Medicine Quantity</label>
                 <input type="number" id="quantity"
-                       placeholder="Enter quantity" min="0">
+                       min="0" step="1"
+                       placeholder="Enter quantity">
             </div>
 
             <div>
@@ -289,26 +345,48 @@ footer {
             </div>
         </div>
 
-        <button onclick="addMedicine()">➕ Save Medicine</button>
+        <button id="saveMedicineButton" onclick="addMedicine()">
+            ➕ Save Medicine
+        </button>
+
+        <button id="cancelEditButton"
+                class="stop-btn"
+                onclick="cancelEdit()"
+                hidden>
+            Cancel Edit
+        </button>
     </div>
 
     <!-- MEDICINE LIST -->
+
     <div class="section">
         <h2>📋 My Medicine Schedule</h2>
-        <div id="medicineList">
-            <p>No medicines added yet.</p>
-        </div>
+        <div id="medicineList"></div>
     </div>
 
     <!-- ALERTS -->
+
     <div class="section">
         <h2>⚠️ Medicine Alerts</h2>
-        <div id="alerts">
-            <p>No alerts right now.</p>
-        </div>
+        <div id="alerts"></div>
+    </div>
+
+    <!-- NOTIFICATIONS -->
+
+    <div class="section">
+        <h2>🔔 Notifications</h2>
+
+        <p>Enable notifications to receive medicine alerts when supported by your browser.</p>
+
+        <button onclick="requestNotifications()">
+            Enable Notifications
+        </button>
+
+        <p id="notificationStatus" class="small-note"></p>
     </div>
 
     <!-- EXPENSE TRACKER -->
+
     <div class="section">
         <h2>💰 Medicine Expense Tracker</h2>
 
@@ -318,28 +396,49 @@ footer {
 
         <label>Amount Spent (₹)</label>
         <input type="number" id="expenseAmount"
-               placeholder="Enter amount" min="0">
+               min="0.01" step="0.01"
+               placeholder="Enter amount">
 
         <button onclick="addExpense()">Add Expense</button>
 
-        <h3>Total Expenses: ₹<span id="totalExpense">0</span></h3>
+        <h3>Total Expenses: ₹<span id="totalExpense">0.00</span></h3>
 
         <div id="expenseList"></div>
     </div>
 
     <!-- HISTORY -->
+
     <div class="section">
         <h2>📅 Medicine History</h2>
-        <div id="historyList">
-            <p>No medicine history yet.</p>
-        </div>
+        <div id="historyList"></div>
     </div>
 
+</div>
+
+<footer>
+    <p>💙 Medicine Reminder - Your Daily Medicine Companion</p>
+    <p>Always follow the dosage prescribed by your healthcare professional.</p>
+</footer>
+
 <script>
+
+// LOAD SAVED DATA
+
 let medicines = JSON.parse(localStorage.getItem("medicines")) || [];
 let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
 let history = JSON.parse(localStorage.getItem("history")) || [];
+
 let spokenReminders = {};
+let editingId = null;
+let recognition = null;
+
+// VOICE QUEUE VARIABLES
+
+let speechQueue = [];
+let isSpeaking = false;
+let speechSession = 0;
+
+// SAVE DATA
 
 function saveData() {
     localStorage.setItem("medicines", JSON.stringify(medicines));
@@ -347,83 +446,245 @@ function saveData() {
     localStorage.setItem("history", JSON.stringify(history));
 }
 
-function speak(message) {
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-
-        let speech = new SpeechSynthesisUtterance(message);
-        speech.lang = "en-IN";
-        speech.rate = 0.9;
-
-        window.speechSynthesis.speak(speech);
-    }
-}
-
-function stopSpeaking() {
-    window.speechSynthesis.cancel();
-}
-
-function speakWelcome() {
-    speak("Welcome to Medicine Reminder. Your smart medicine reminder assistant is ready.");
-}
+// MESSAGE
 
 function showMessage(message) {
     document.getElementById("message").textContent = message;
 }
 
+// LANGUAGE
+
+function getLanguage() {
+    return document.getElementById("language").value;
+}
+
+// VOICE FUNCTION WITH QUEUE
+
+function speak(message) {
+
+    if (!("speechSynthesis" in window)) {
+        showMessage("Speech is not supported in this browser.");
+        return;
+    }
+
+    speechQueue.push(message);
+    processSpeechQueue();
+}
+
+function processSpeechQueue() {
+
+    if (isSpeaking || speechQueue.length === 0) return;
+
+    const message = speechQueue.shift();
+    const session = speechSession;
+
+    const speech = new SpeechSynthesisUtterance(message);
+
+    speech.lang = getLanguage();
+    speech.rate = 0.85;
+    speech.pitch = 1;
+    speech.volume = 1;
+
+    isSpeaking = true;
+
+    function finishSpeech() {
+
+        if (session !== speechSession) return;
+
+        isSpeaking = false;
+        processSpeechQueue();
+    }
+
+    speech.onend = finishSpeech;
+    speech.onerror = finishSpeech;
+
+    window.speechSynthesis.speak(speech);
+}
+
+// STOP VOICE
+
+function stopSpeaking() {
+
+    speechQueue = [];
+    speechSession++;
+    isSpeaking = false;
+
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+    }
+
+    if (recognition) {
+        recognition.stop();
+    }
+
+    showMessage("Voice stopped.");
+}
+
+// WELCOME MESSAGE
+
+function speakWelcome() {
+
+    if (getLanguage() === "te-IN") {
+
+        speak("మెడిసిన్ రిమైండర్ కు స్వాగతం. మీ మందులను సమయానికి తీసుకోవడానికి మేము సహాయం చేస్తాము.");
+
+    } else {
+
+        speak("Welcome to Medicine Reminder. Your smart medicine reminder assistant is ready.");
+
+    }
+}
+
+// DATE VALIDATION
+
+function isValidDate(value) {
+
+    if (!value) return false;
+
+    const parts = value.split("-").map(Number);
+
+    if (parts.length !== 3) return false;
+
+    const [year, month, day] = parts;
+
+    const date = new Date(Date.UTC(year, month - 1, day));
+
+    return date.getUTCFullYear() === year &&
+           date.getUTCMonth() === month - 1 &&
+           date.getUTCDate() === day;
+}
+
+// ADD OR UPDATE MEDICINE
+
 function addMedicine() {
+
     const name = document.getElementById("medicineName").value.trim();
     const dosage = document.getElementById("dosage").value.trim();
     const time = document.getElementById("medicineTime").value;
-    const quantity = Number(document.getElementById("quantity").value);
+    const quantityInput = document.getElementById("quantity").value;
+    const quantity = Number(quantityInput);
     const expiry = document.getElementById("expiryDate").value;
     const category = document.getElementById("category").value;
     const member = document.getElementById("familyMember").value;
 
     if (!name || !dosage || !time || !expiry ||
-        document.getElementById("quantity").value === "" ||
-        quantity < 0) {
+        quantityInput === "" ||
+        !Number.isInteger(quantity) || quantity < 0) {
+
         alert("Please fill in all medicine details correctly.");
         return;
     }
 
-    medicines.push({
-        id: Date.now(),
-        name,
-        dosage,
-        time,
-        quantity,
-        expiry,
-        category,
-        member,
-        taken: false,
-        lastReminder: ""
-    });
+    if (!isValidDate(expiry)) {
+        alert("Please select a valid expiry date.");
+        return;
+    }
+
+    if (editingId !== null) {
+
+        const medicine = medicines.find(m => m.id === editingId);
+
+        if (medicine) {
+            medicine.name = name;
+            medicine.dosage = dosage;
+            medicine.time = time;
+            medicine.quantity = quantity;
+            medicine.expiry = expiry;
+            medicine.category = category;
+            medicine.member = member;
+        }
+
+        cancelEdit();
+        showMessage(name + " updated successfully!");
+
+    } else {
+
+        medicines.push({
+            id: Date.now(),
+            name,
+            dosage,
+            time,
+            quantity,
+            expiry,
+            category,
+            member,
+            taken: false,
+            statusDate: new Date().toDateString()
+        });
+
+        showMessage(name + " added successfully!");
+        speak(name + " has been added to your medicine schedule.");
+    }
 
     saveData();
     displayMedicines();
     updateDashboard();
+    clearForm();
+}
+
+// CLEAR FORM
+
+function clearForm() {
 
     document.getElementById("medicineName").value = "";
     document.getElementById("dosage").value = "";
     document.getElementById("medicineTime").value = "";
     document.getElementById("quantity").value = "";
     document.getElementById("expiryDate").value = "";
-
-    showMessage(name + " added successfully!");
-    speak(name + " has been added to your medicine schedule.");
 }
 
+// EDIT MEDICINE
+
+function editMedicine(id) {
+
+    const medicine = medicines.find(m => m.id === id);
+
+    if (!medicine) return;
+
+    editingId = id;
+
+    document.getElementById("medicineName").value = medicine.name;
+    document.getElementById("dosage").value = medicine.dosage;
+    document.getElementById("medicineTime").value = medicine.time;
+    document.getElementById("quantity").value = medicine.quantity;
+    document.getElementById("expiryDate").value = medicine.expiry;
+    document.getElementById("category").value = medicine.category;
+    document.getElementById("familyMember").value = medicine.member;
+
+    document.getElementById("formTitle").textContent = "✏️ Edit Medicine";
+    document.getElementById("saveMedicineButton").textContent = "Update Medicine";
+    document.getElementById("cancelEditButton").hidden = false;
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// CANCEL EDIT
+
+function cancelEdit() {
+
+    editingId = null;
+    clearForm();
+
+    document.getElementById("formTitle").textContent = "➕ Add New Medicine";
+    document.getElementById("saveMedicineButton").textContent = "➕ Save Medicine";
+    document.getElementById("cancelEditButton").hidden = true;
+}
+
+// DISPLAY MEDICINES
+
 function displayMedicines() {
+
     const list = document.getElementById("medicineList");
+
     list.innerHTML = "";
 
     if (medicines.length === 0) {
-        list.innerHTML = "<p>No medicines added yet.</p>";
+        list.textContent = "No medicines added yet.";
         return;
     }
 
     medicines.forEach(medicine => {
+
         const div = document.createElement("div");
         div.className = "medicine";
 
@@ -431,6 +692,7 @@ function displayMedicines() {
         heading.textContent = "💊 " + medicine.name;
 
         const details = document.createElement("p");
+
         details.textContent =
             "Dosage: " + medicine.dosage +
             " | Time: " + medicine.time +
@@ -443,29 +705,54 @@ function displayMedicines() {
 
         const status = document.createElement("p");
         status.className = "status";
-        status.textContent = medicine.taken ? "Taken today" : "Pending";
+
+        status.textContent = medicine.taken
+            ? "✅ Taken today"
+            : "⏳ Pending today";
 
         const takenButton = document.createElement("button");
+
         takenButton.textContent = "✅ Mark Taken";
+        takenButton.className = "taken-btn";
+        takenButton.disabled = medicine.taken;
         takenButton.onclick = () => markTaken(medicine.id);
 
+        const editButton = document.createElement("button");
+
+        editButton.textContent = "✏️ Edit";
+        editButton.className = "edit-btn";
+        editButton.onclick = () => editMedicine(medicine.id);
+
         const deleteButton = document.createElement("button");
+
         deleteButton.textContent = "🗑 Delete";
         deleteButton.className = "stop-btn";
         deleteButton.onclick = () => deleteMedicine(medicine.id);
 
-        div.append(heading, details, expiry, status,
-                   takenButton, deleteButton);
+        div.append(
+            heading,
+            details,
+            expiry,
+            status,
+            takenButton,
+            editButton,
+            deleteButton
+        );
+
         list.appendChild(div);
     });
 }
 
-function markTaken(id) {
-    const medicine = medicines.find(item => item.id === id);
+// MARK MEDICINE TAKEN
 
-    if (!medicine) return;
+function markTaken(id) {
+
+    const medicine = medicines.find(m => m.id === id);
+
+    if (!medicine || medicine.taken) return;
 
     medicine.taken = true;
+    medicine.statusDate = new Date().toDateString();
 
     history.unshift({
         name: medicine.name,
@@ -482,20 +769,30 @@ function markTaken(id) {
     speak("Good job! " + medicine.name + " marked as taken.");
 }
 
+// DELETE MEDICINE
+
 function deleteMedicine(id) {
-    const medicine = medicines.find(item => item.id === id);
+
+    const medicine = medicines.find(m => m.id === id);
 
     if (!medicine) return;
 
     if (confirm("Delete " + medicine.name + "?")) {
-        medicines = medicines.filter(item => item.id !== id);
+
+        medicines = medicines.filter(m => m.id !== id);
+
         saveData();
         displayMedicines();
         updateDashboard();
+
+        showMessage("Medicine deleted.");
     }
 }
 
+// DASHBOARD
+
 function updateDashboard() {
+
     document.getElementById("totalMedicines").textContent =
         medicines.length;
 
@@ -511,66 +808,109 @@ function updateDashboard() {
     displayAlerts();
 }
 
+// EXPIRY DATE CALCULATION
+
+function getDaysLeft(expiry) {
+
+    if (!isValidDate(expiry)) return null;
+
+    const [year, month, day] = expiry.split("-").map(Number);
+
+    const expiryUTC = Date.UTC(year, month - 1, day);
+
+    const now = new Date();
+
+    const todayUTC = Date.UTC(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate()
+    );
+
+    return Math.round((expiryUTC - todayUTC) / 86400000);
+}
+
+// DISPLAY ALERTS
+
 function displayAlerts() {
+
     const alerts = document.getElementById("alerts");
+
     alerts.innerHTML = "";
 
     medicines.forEach(medicine => {
+
         if (medicine.quantity <= 5) {
+
             const p = document.createElement("p");
+
             p.className = "warning";
+
             p.textContent =
                 "⚠️ Low stock: " + medicine.name +
                 " (" + medicine.quantity + " left)";
+
             alerts.appendChild(p);
         }
 
-        const [year, month, day] = medicine.expiry.split("-").map(Number);
+        const daysLeft = getDaysLeft(medicine.expiry);
 
-const expiryDate = new Date(year, month - 1, day);
-
-const today = new Date();
-const todayDate = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate()
-);
-
-const daysLeft = Math.round(
-    (expiryDate - todayDate) / (1000 * 60 * 60 * 24)
-);
+        if (daysLeft === null) return;
 
         if (daysLeft < 0) {
+
             const p = document.createElement("p");
+
             p.className = "danger";
+
             p.textContent =
-                "Expired: " + medicine.name +
-                ". Do not use it; check with a pharmacist.";
+                "❌ EXPIRED: " + medicine.name +
+                ". Do not use it; consult a pharmacist.";
+
             alerts.appendChild(p);
-        } else if (daysLeft <= 30) {
+
+        } else if (daysLeft === 0) {
+
             const p = document.createElement("p");
-            p.className = "warning";
+
+            p.className = "danger";
+
             p.textContent =
-                "Expiry approaching: " + medicine.name +
+                "⚠️ " + medicine.name + " expires today!";
+
+            alerts.appendChild(p);
+
+        } else if (daysLeft <= 30) {
+
+            const p = document.createElement("p");
+
+            p.className = "warning";
+
+            p.textContent =
+                "⚠️ Expiry approaching: " + medicine.name +
                 " (" + daysLeft + " days left)";
+
             alerts.appendChild(p);
         }
     });
 
-    if (!alerts.children.length) {
+    if (alerts.children.length === 0) {
         alerts.textContent = "No alerts right now.";
     }
 }
 
-function addExpense() {
-    const name = document.getElementById("expenseName").value.trim();
-    const amount = Number(
-        document.getElementById("expenseAmount").value
-    );
+// ADD EXPENSE
 
-    if (!name ||
-        document.getElementById("expenseAmount").value === "" ||
+function addExpense() {
+
+    const name = document.getElementById("expenseName").value.trim();
+
+    const amountInput = document.getElementById("expenseAmount").value;
+
+    const amount = Number(amountInput);
+
+    if (!name || amountInput === "" ||
         !Number.isFinite(amount) || amount <= 0) {
+
         alert("Please enter a medicine name and valid amount.");
         return;
     }
@@ -590,18 +930,25 @@ function addExpense() {
     showMessage("Expense added successfully!");
 }
 
+// DISPLAY EXPENSES
+
 function displayExpenses() {
+
     const list = document.getElementById("expenseList");
+
     list.innerHTML = "";
 
     let total = 0;
 
     expenses.forEach(expense => {
-        total += expense.amount;
+
+        total += Number(expense.amount);
 
         const p = document.createElement("p");
+
         p.textContent =
-            expense.name + " - ₹" + expense.amount +
+            expense.name + " - ₹" +
+            Number(expense.amount).toFixed(2) +
             " (" + expense.date + ")";
 
         list.appendChild(p);
@@ -611,8 +958,12 @@ function displayExpenses() {
         total.toFixed(2);
 }
 
+// HISTORY
+
 function displayHistory() {
+
     const list = document.getElementById("historyList");
+
     list.innerHTML = "";
 
     if (history.length === 0) {
@@ -621,7 +972,9 @@ function displayHistory() {
     }
 
     history.forEach(item => {
+
         const p = document.createElement("p");
+
         p.textContent =
             item.name + " - " + item.action +
             " - " + item.member +
@@ -631,24 +984,33 @@ function displayHistory() {
     });
 }
 
+// VOICE COMMAND
+
 function startListening() {
+
     const SpeechRecognition =
         window.SpeechRecognition ||
         window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
         showMessage("Voice recognition is not supported. Try Chrome.");
-        speak("Voice recognition is not supported in this browser.");
         return;
     }
 
-    const recognition = new SpeechRecognition();
-    recognition.lang = "en-IN";
+    if (recognition) {
+        recognition.stop();
+    }
+
+    recognition = new SpeechRecognition();
+
+    recognition.lang = getLanguage();
     recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
 
     showMessage("Listening...");
 
     recognition.onresult = function(event) {
+
         const command =
             event.results[0][0].transcript.toLowerCase();
 
@@ -658,16 +1020,45 @@ function startListening() {
             command.includes(m.name.toLowerCase())
         );
 
-        if (command.includes("taken") && medicine) {
-            markTaken(medicine.id);
-        } else if (command.includes("schedule")) {
+        if (
+            command.includes("taken") ||
+            command.includes("తీసుకున్నాను")
+        ) {
+
+            if (medicine) {
+                markTaken(medicine.id);
+            } else {
+                speak("Please say the medicine name.");
+            }
+
+        } else if (
+            command.includes("schedule") ||
+            command.includes("షెడ్యూల్")
+        ) {
+
             speakSchedule();
-        } else if (command.includes("reminder")) {
+
+        } else if (
+            command.includes("reminder") ||
+            command.includes("రిమైండర్")
+        ) {
+
             speakPending();
-        } else if (command.includes("hello")) {
+
+        } else if (
+            command.includes("hello") ||
+            command.includes("నమస్కారం")
+        ) {
+
             speakWelcome();
+
         } else {
-            speak("Sorry, I did not understand that command.");
+
+            speak(
+                getLanguage() === "te-IN"
+                ? "క్షమించండి. ఆ ఆదేశాన్ని అర్థం చేసుకోలేకపోయాను."
+                : "Sorry, I did not understand that command."
+            );
         }
     };
 
@@ -675,10 +1066,21 @@ function startListening() {
         showMessage("Could not hear you. Please try again.");
     };
 
-    recognition.start();
+    recognition.onend = function() {
+        recognition = null;
+    };
+
+    try {
+        recognition.start();
+    } catch (error) {
+        showMessage("Please try the voice command again.");
+    }
 }
 
+// SPEAK SCHEDULE
+
 function speakSchedule() {
+
     if (medicines.length === 0) {
         speak("You have no medicines in your schedule.");
         return;
@@ -694,7 +1096,10 @@ function speakSchedule() {
     speak(message);
 }
 
+// SPEAK PENDING MEDICINES
+
 function speakPending() {
+
     const pending = medicines.filter(m => !m.taken);
 
     if (pending.length === 0) {
@@ -711,91 +1116,191 @@ function speakPending() {
     speak(message);
 }
 
-function checkReminders() {
-    const now = new Date();
-    const currentTime =
-        String(now.getHours()).padStart(2, "0") +
-        ":" +
-        String(now.getMinutes()).padStart(2, "0");
+// MEDICINE REMINDERS
 
+function checkReminders() {
+
+    const now = new Date();
     const today = now.toDateString();
 
     medicines.forEach(medicine => {
+
         const reminderKey = medicine.id + "-" + today;
 
-        if (medicine.time === currentTime &&
-            spokenReminders[reminderKey] !== true &&
-            !medicine.taken) {
+        if (medicine.taken) return;
 
-            spokenReminders[reminderKey] = true;
+        const [hours, minutes] =
+            medicine.time.split(":").map(Number);
 
-            const message =
-                "Medicine reminder. It is time to take " +
-                medicine.name + ". Dosage: " + medicine.dosage +
-                ". Please follow your prescribed instructions.";
+        const scheduledTime = new Date();
 
-            speak(message);
+        scheduledTime.setHours(hours, minutes, 0, 0);
+
+        if (now < scheduledTime) return;
+
+        const lastReminder = spokenReminders[reminderKey];
+
+        const currentTimestamp = now.getTime();
+
+        // Repeat every five minutes while app is open.
+
+        if (
+            !lastReminder ||
+            currentTimestamp - lastReminder >= 5 * 60 * 1000
+        ) {
+
+            spokenReminders[reminderKey] = currentTimestamp;
+
+            if (getLanguage() === "te-IN") {
+
+                speak(medicine.name + " మందు వేసుకునే సమయం అయింది.");
+
+            } else {
+
+                speak(
+                    "Medicine reminder. It is time to take " +
+                    medicine.name + ". Dosage: " + medicine.dosage
+                );
+            }
+
             showMessage("Reminder: " + medicine.name);
 
-            if ("Notification" in window &&
-                Notification.permission === "granted") {
-                new Notification("Medicine Reminder Reminder", {
+            if (
+                "Notification" in window &&
+                Notification.permission === "granted"
+            ) {
+
+                new Notification("Medicine Reminder", {
                     body: "Time for " + medicine.name +
-                          " - " + medicine.dosage
+                          " - " + medicine.dosage,
+                    tag: reminderKey
                 });
             }
         }
     });
 }
 
+// ENABLE NOTIFICATIONS
+
 function requestNotifications() {
-    if ("Notification" in window &&
-        Notification.permission === "default") {
-        Notification.requestPermission();
+
+    if (!("Notification" in window)) {
+
+        document.getElementById("notificationStatus").textContent =
+            "Notifications are not supported in this browser.";
+
+        return;
     }
+
+    if (!window.isSecureContext) {
+
+        document.getElementById("notificationStatus").textContent =
+            "Notifications require a secure HTTPS website.";
+
+        return;
+    }
+
+    Notification.requestPermission().then(permission => {
+
+        document.getElementById("notificationStatus").textContent =
+            permission === "granted"
+            ? "Notifications enabled successfully!"
+            : "Notification permission was not granted.";
+
+    });
 }
 
+// RESET DAILY MEDICINE STATUS
+
 function resetDailyStatus() {
+
     const today = new Date().toDateString();
 
+    let changed = false;
+
     medicines.forEach(medicine => {
+
         if (medicine.statusDate !== today) {
+
             medicine.taken = false;
             medicine.statusDate = today;
+            changed = true;
         }
     });
 
-    saveData();
+    if (changed) {
+        saveData();
+    }
 }
 
+// INITIALIZE APP
+
 function initializeApp() {
+
+    medicines.forEach(medicine => {
+
+        if (!medicine.statusDate) {
+
+            medicine.statusDate = medicine.taken
+                ? new Date().toDateString()
+                : "";
+        }
+    });
+
     resetDailyStatus();
+
     displayMedicines();
     updateDashboard();
     displayExpenses();
     displayHistory();
-    requestNotifications();
 
-    setInterval(checkReminders, 10000);
+    if ("Notification" in window) {
+
+        document.getElementById("notificationStatus").textContent =
+            Notification.permission === "granted"
+            ? "Notifications are enabled."
+            : "Notifications are not enabled yet.";
+    }
 
     showMessage("Medicine Reminder is ready!");
+
+    // Check medicine reminders while app is open.
+
+    setInterval(checkReminders, 1000);
+
+    // Refresh daily status and expiry alerts.
+
+    setInterval(function() {
+
+        resetDailyStatus();
+        displayMedicines();
+        updateDashboard();
+
+    }, 60000);
+
+    // Register service worker.
+
+    if ("serviceWorker" in navigator) {
+
+        window.addEventListener("load", function() {
+
+            navigator.serviceWorker.register("./service-worker.js")
+
+                .then(function() {
+                    console.log("Medicine Reminder service worker registered.");
+                })
+
+                .catch(function(error) {
+                    console.error("Service worker registration failed:", error);
+                });
+        });
+    }
 }
 
 initializeApp();
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function() {
-        navigator.serviceWorker.register("./service-worker.js")
-            .then(function() {
-                console.log("Medicine Reminder background service is ready.");
-            })
-            .catch(function(error) {
-                console.error("Service worker registration failed:", error);
-            });
-    });
-}
+
 </script>
 
-
-</div>
 </body>
 </html>
+```

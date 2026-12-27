@@ -1,0 +1,16 @@
+
+{
+  "name": "medicine-reminder-backend",
+  "version": "1.0.0",
+  "description": "Backend for Medicine Reminder notifications",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "web-push": "^3.6.7",
+    "cors": "^2.8.5",
+    "node-cron": "^3.0.3"
+  }
+}
