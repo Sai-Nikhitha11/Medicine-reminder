@@ -59,9 +59,9 @@ app.get("/api/test-supabase", async (req, res) => {
         );
 
         if (!response.ok) {
-            throw new Error(`Supabase returned status ${response.status}`);
-        }
-
+    const errorDetails = await response.text();
+    throw new Error(`Supabase returned status ${response.status}: ${errorDetails}`);
+}
         res.json({
             success: true,
             message: "Supabase connection successful!"
