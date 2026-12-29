@@ -225,11 +225,81 @@ footer {
         font-size: 22px;
     }
 }
+/* FAMILY LOGIN SCREEN */
+
+.login-section {
+    max-width: 430px;
+    margin: 50px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #dce3f5;
+}
+
+.login-section h2 {
+    text-align: center;
+    color: #4056b5;
+    margin-bottom: 20px;
+}
+
+.login-section button {
+    width: 100%;
+    margin: 10px 0;
+    padding: 14px;
+}
+
+.login-link {
+    text-align: center;
+    margin-top: 15px;
+    color: #526ee8;
+    cursor: pointer;
+}
+
+.login-error {
+    color: #dc3545;
+    text-align: center;
+    margin-top: 10px;
+}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://oskktpseepygdcvclbcs.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_IR2bdZFcIaA00it3r2Db2Q_6gxHLwiF";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+);
+</script>
 </head>
 
 <body>
 
+<div class="login-section" id="loginSection">
+    <h2 id="loginTitle">Family Login</h2>
+
+    <label>Email Address</label>
+    <input type="email" id="loginEmail" placeholder="Enter your email">
+
+    <label>Password</label>
+    <input type="password" id="loginPassword" placeholder="Enter your password">
+
+    <button onclick="loginUser()">Login</button>
+
+    <p class="login-link" onclick="showSignup()">
+        Create a Family Account
+    </p>
+
+    <p class="login-link" onclick="forgotPassword()">
+        Forgot Password?
+    </p>
+    <p class="login-link" onclick="resendConfirmation()">
+    Resend Confirmation Email
+</p>
+
+    <p id="loginMessage" class="login-error"></p>
+</div>
+<div id="appContent" style="display:none;">
 <header>
     <h1>💊 Medicine Reminder</h1>
     <p>Your Smart Medicine Reminder &amp; Health Companion</p>
@@ -419,7 +489,7 @@ footer {
     <p>💙 Medicine Reminder - Your Daily Medicine Companion</p>
     <p>Always follow the dosage prescribed by your healthcare professional.</p>
 </footer>
-
+</div>
 <script>
 
 // LOAD SAVED DATA
@@ -1235,6 +1305,134 @@ function resetDailyStatus() {
 
 // INITIALIZE APP
 
+let appInitialized = false;
+
+async function resendConfirmation() {
+    const email = document.getElementById("loginEmail").value.trim();
+
+    if (!email) {
+        showLoginMessage("Please enter your email address first.");
+        return;
+    }
+
+    const { error } = await supabaseClient.auth.resend({
+        type: "signup",
+        email: email,
+        options: {
+            emailRedirectTo: window.location.origin + window.location.pathname
+        }
+    });
+
+    if (error) {
+        showLoginMessage(error.message);
+    } else {
+        showLoginMessage("A new confirmation email has been sent. Please check your inbox.");
+    }
+}
+
+function showLoginMessage(message) {
+    document.getElementById("loginMessage").textContent = message;
+}
+
+async function loginUser() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    if (!email || !password) {
+        showLoginMessage("Please enter your email and password.");
+        return;
+    }
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        showLoginMessage(error.message);
+        return;
+    }
+
+    showLoginMessage("");
+    await showApp();
+}
+
+async function showSignup() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    if (!email || !password) {
+        showLoginMessage("Enter your email and password to create an account.");
+        return;
+    }
+
+    const { data, error } = await supabaseClient.auth.signUp({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        showLoginMessage(error.message);
+        return;
+    }
+
+    if (data.session) {
+        await showApp();
+    } else {
+        showLoginMessage("Account created! Please verify your email, then log in.");
+    }
+}
+
+async function forgotPassword() {
+    const email = document.getElementById("loginEmail").value.trim();
+
+    if (!email) {
+        showLoginMessage("Enter your email address first.");
+        return;
+    }
+
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+
+    if (error) {
+        showLoginMessage(error.message);
+    } else {
+        showLoginMessage("Password reset instructions have been sent to your email.");
+    }
+}
+
+async function showApp() {
+    document.getElementById("loginSection").style.display = "none";
+    document.getElementById("appContent").style.display = "block";
+
+    if (!appInitialized) {
+        appInitialized = true;
+        initializeApp();
+    }
+}
+
+async function checkLoginSession() {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) {
+        showLoginMessage(error.message);
+        return;
+    }
+
+    if (data.session) {
+        await showApp();
+    } else {
+        document.getElementById("loginSection").style.display = "block";
+        document.getElementById("appContent").style.display = "none";
+    }
+}
+
+supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT" || !session) {
+        document.getElementById("loginSection").style.display = "block";
+        document.getElementById("appContent").style.display = "none";
+    }
+});
+
 function initializeApp() {
 
     medicines.forEach(medicine => {
@@ -1297,7 +1495,7 @@ function initializeApp() {
     }
 }
 
-initializeApp();
+checkLoginSession();
 
 </script>
 
